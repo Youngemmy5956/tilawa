@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Tilawa – Daily Quran Verses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold:#c9a84c; --gold-l:#e8d08a; --gold-d:#7a5f2a;
+      --bg0:#0e0b06;  --bg1:#1a1408;    --bg2:#221c0c;
+      --border:rgba(201,168,76,.22);     --glow:rgba(201,168,76,.13);
+      --txt:rgba(253,246,227,.85);       --txt2:rgba(253,246,227,.5);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;height:100%;overflow:hidden;font-family:'Cormorant Garamond',Georgia,serif;background:transparent;-webkit-app-region:drag;user-select:none;}
+
+    /* Shell */
+    .shell{width:100vw;height:100vh;background:linear-gradient(145deg,#1c1507 0%,#0e0b06 45%,#131009 100%);display:flex;flex-direction:column;border-radius:14px;box-shadow:0 32px 80px rgba(0,0,0,.72),inset 0 1px 0 rgba(201,168,76,.18);overflow:hidden;position:relative;}
+    .shell::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 35% at 50% 0%,rgba(201,168,76,.07) 0%,transparent 70%);pointer-events:none;z-index:0;}
+    .geo{position:absolute;inset:0;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='%23c9a84c' stroke-width='.6'/%3E%3Cpath d='M28 10L46 28L28 46L10 28Z' fill='none' stroke='%23c9a84c' stroke-width='.6'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+    /* Titlebar */
+    .titlebar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;-webkit-app-region:drag;z-index:10;position:relative;}
+    .brand{display:flex;align-items:center;gap:10px;}
+    .brand-icon{font-size:20px;}
+    .brand-title{font-family:'Amiri',serif;font-size:15px;color:var(--gold);font-weight:700;letter-spacing:.07em;}
+    .brand-by{font-size:9.5px;color:var(--gold-d);letter-spacing:.13em;font-style:italic;margin-top:1px;}
+    .wc{display:flex;gap:8px;-webkit-app-region:no-drag;}
+    .wc button{width:12px;height:12px;border-radius:50%;border:none;cursor:pointer;transition:filter .15s;}
+    .wc button:hover{filter:brightness(1.3);}
+    .wc .cl{background:#ff5f57;} .wc .mn{background:#febc2e;} .wc .hd{background:#28c840;}
+
+    /* Nav tabs */
+    .nav{display:flex;align-items:center;gap:2px;padding:0 16px 0 16px;flex-shrink:0;z-index:10;position:relative;}
+    .nav-tab{background:none;border:none;color:var(--gold-d);font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;-webkit-app-region:no-drag;}
+    .nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+    .nav-tab:hover:not(.active){color:var(--gold-l);}
+
+    /* Divider */
+    .div{height:1px;margin:0 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.3;flex-shrink:0;position:relative;z-index:1;}
+
+    /* Views container */
+    .views{flex:1;overflow:hidden;position:relative;z-index:2;}
+    .view{position:absolute;inset:0;display:none;flex-direction:column;-webkit-app-region:no-drag;}
+    .view.active{display:flex;}
+
+    /* ═══════════ HOME VIEW ═══════════ */
+    .home-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 52px;gap:18px;overflow:hidden;}
+    .surah-pill{display:flex;align-items:center;gap:10px;background:rgba(201,168,76,.07);border:1px solid var(--border);border-radius:40px;padding:6px 20px;}
+    .pill-name{font-size:12.5px;color:var(--gold-l);letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+    .pill-dot{width:3px;height:3px;border-radius:50%;background:var(--gold-d);}
+    .pill-ref{font-size:11.5px;color:var(--gold-d);font-style:italic;}
+    .arabic{font-family:'Amiri',serif;font-size:clamp(20px,3.2vw,32px);line-height:2.1;color:var(--gold-l);direction:rtl;text-align:center;text-shadow:0 0 40px rgba(201,168,76,.25);}
+    .orn{display:flex;align-items:center;gap:12px;width:100%;max-width:320px;}
+    .orn-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.3));}
+    .orn-line:last-child{background:linear-gradient(90deg,rgba(201,168,76,.3),transparent);}
+    .orn-sym{color:var(--gold);font-family:'Amiri',serif;font-size:16px;opacity:.65;}
+    .english{font-size:clamp(13px,1.8vw,17px);line-height:1.8;color:var(--txt);text-align:center;font-style:italic;max-width:600px;font-weight:300;}
+
+    /* Home footer */
+    .home-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;flex-shrink:0;-webkit-app-region:no-drag;}
+    .rev-pill{font-size:9.5px;color:var(--gold-d);letter-spacing:.17em;text-transform:uppercase;background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.1);border-radius:20px;padding:4px 12px;}
+    .timer-wrap{display:flex;align-items:center;gap:7px;}
+    .timer-lbl{font-size:9.5px;color:var(--gold-d);letter-spacing:.1em;text-transform:uppercase;}
+    .tbar-bg{width:76px;height:2px;background:rgba(201,168,76,.1);border-radius:2px;overflow:hidden;}
+    .tbar{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:2px;transform-origin:left;}
+    .action-btn{background:rgba(201,168,76,.09);border:1px solid var(--border);border-radius:20px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:11.5px;letter-spacing:.09em;padding:5px 14px;cursor:pointer;transition:background .2s,border-color .2s;-webkit-app-region:no-drag;}
+    .action-btn:hover{background:rgba(201,168,76,.17);border-color:rgba(201,168,76,.45);}
+    .action-btn:disabled{opacity:.4;cursor:default;}
+
+    /* Shimmer loader */
+    .shimmer-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
+    .sh{border-radius:6px;animation:sh 1.5s infinite;}
+    .sh-a{width:380px;height:44px;background:linear-gradient(90deg,rgba(201,168,76,.04) 25%,rgba(201,168,76,.1) 50%,rgba(201,168,76,.04) 75%);background-size:200% 100%;}
+    .sh-e{height:16px;background:linear-gradient(90deg,rgba(255,255,255,.02) 25%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.02) 75%);background-size:200% 100%;}
+    @keyframes sh{0%{background-position:200% center}100%{background-position:-200% center}}
+
+    /* ═══════════ SEARCH VIEW ═══════════ */
+    .search-wrap{padding:16px 20px 10px;flex-shrink:0;}
+    .search-box{display:flex;gap:8px;align-items:center;}
+    .search-input{flex:1;background:rgba(201,168,76,.06);border:1px solid var(--border);border-radius:8px;color:var(--gold-l);font-family:'Cormorant Garamond',serif;font-size:15px;padding:9px 14px;outline:none;transition:border-color .2s;}
+    .search-input::placeholder{color:var(--gold-d);font-style:italic;}
+    .search-input:focus{border-color:rgba(201,168,76,.5);}
+    .search-btn{background:rgba(201,168,76,.12);border:1px solid var(--border);border-radius:8px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:13px;padding:9px 18px;cursor:pointer;transition:background .2s;white-space:nowrap;}
+    .search-btn:hover{background:rgba(201,168,76,.22);}
+    .search-hint{font-size:10.5px;color:var(--gold-d);font-style:italic;margin-top:6px;padding-left:2px;}
+    .results-list{flex:1;overflow-y:auto;padding:0 20px 16px;}
+    .results-list::-webkit-scrollbar{width:3px;}
+    .results-list::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:2px;}
+    .result-card{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.1);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:background .2s,border-color .2s;}
+    .result-card:hover{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.3);}
+    .result-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .result-ref{font-size:11px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+    .result-arabic{font-family:'Amiri',serif;font-size:17px;direction:rtl;text-align:right;color:var(--gold-l);line-height:1.8;margin-bottom:8px;}
+    .result-english{font-size:13px;color:var(--txt2);font-style:italic;line-height:1.6;}
+    .empty-state{text-align:center;color:var(--gold-d);font-style:italic;font-size:14px;padding:40px 20px;}
+    .loading-state{text-align:center;color:var(--gold-d);font-style:italic;font-size:13px;padding:30px;}
+
+    /* ═══════════ CHAPTERS VIEW ═══════════ */
+    .chapters-head{padding:14px 20px 10px;flex-shrink:0;}
+    .chapters-title{font-size:11px;color:var(--gold-d);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px;}
+    .chapters-filter{background:rgba(201,168,76,.06);border:1px solid var(--border);border-radius:8px;color:var(--gold-l);font-family:'Cormorant Garamond',serif;font-size:14px;padding:7px 12px;outline:none;width:100%;}
+    .chapters-filter::placeholder{color:var(--gold-d);font-style:italic;}
+    .chapters-filter:focus{border-color:rgba(201,168,76,.45);}
+    .chapters-grid{flex:1;overflow-y:auto;padding:8px 20px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;align-content:start;}
+    .chapters-grid::-webkit-scrollbar{width:3px;}
+    .chapters-grid::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:2px;}
+    .chapter-card{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.1);border-radius:10px;padding:12px 14px;cursor:pointer;transition:background .2s,border-color .2s;display:flex;align-items:center;gap:12px;}
+    .chapter-card:hover{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.3);}
+    .chapter-num{width:30px;height:30px;border-radius:50%;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--gold);font-weight:600;flex-shrink:0;}
+    .chapter-info{min-width:0;}
+    .chapter-name{font-size:13px;color:var(--gold-l);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .chapter-arabic{font-family:'Amiri',serif;font-size:14px;color:var(--gold-d);direction:rtl;}
+    .chapter-meta{font-size:10px;color:var(--gold-d);margin-top:2px;}
+
+    /* ═══════════ READER VIEW ═══════════ */
+    .reader-head{padding:12px 20px;flex-shrink:0;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(201,168,76,.1);}
+    .back-btn{background:rgba(201,168,76,.08);border:1px solid var(--border);border-radius:8px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:12px;padding:5px 12px;cursor:pointer;transition:background .2s;white-space:nowrap;}
+    .back-btn:hover{background:rgba(201,168,76,.18);}
+    .reader-surah-info{flex:1;min-width:0;}
+    .reader-surah-name{font-size:16px;color:var(--gold-l);font-weight:600;}
+    .reader-surah-sub{font-size:10.5px;color:var(--gold-d);font-style:italic;margin-top:2px;}
+    .reader-surah-arabic{font-family:'Amiri',serif;font-size:18px;color:var(--gold-d);direction:rtl;}
+    .reader-body{flex:1;overflow-y:auto;padding:12px 20px 16px;}
+    .reader-body::-webkit-scrollbar{width:3px;}
+    .reader-body::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:2px;}
+    .bismillah{font-family:'Amiri',serif;font-size:22px;color:var(--gold-l);text-align:center;direction:rtl;padding:16px 0 20px;border-bottom:1px solid rgba(201,168,76,.1);margin-bottom:16px;}
+    .ayah-row{padding:14px 0;border-bottom:1px solid rgba(201,168,76,.07);cursor:pointer;transition:background .15s;border-radius:6px;padding:12px 10px;}
+    .ayah-row:hover{background:rgba(201,168,76,.05);}
+    .ayah-row.highlighted{background:rgba(201,168,76,.1);border-radius:8px;}
+    .ayah-arabic{font-family:'Amiri',serif;font-size:20px;direction:rtl;text-align:right;color:var(--gold-l);line-height:1.9;margin-bottom:8px;}
+    .ayah-number-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.22);font-size:9px;color:var(--gold);font-weight:600;margin-left:8px;vertical-align:middle;flex-shrink:0;}
+    .ayah-english{font-size:13px;color:var(--txt2);font-style:italic;line-height:1.7;}
+
+    /* Author watermark */
+    .author{position:absolute;bottom:8px;right:14px;font-size:9px;color:rgba(201,168,76,.22);letter-spacing:.08em;font-style:italic;z-index:20;pointer-events:none;}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="geo"></div>
+  <div class="author">Daily Quran Verses · Nwamini Emmanuel O.</div>
+
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="brand">
+      <span class="brand-icon">☽</span>
+      <div>
+        <div class="brand-title">تلاوة &nbsp;Tilawa</div>
+        <div class="brand-by">Daily Quran Verses · by Nwamini Emmanuel O.</div>
+      </div>
+    </div>
+    <div class="wc">
+      <button class="cl" onclick="tilawa.close()"></button>
+      <button class="mn" onclick="tilawa.minimize()"></button>
+      <button class="hd" onclick="tilawa.hide()"></button>
+    </div>
+  </div>
+
+  <!-- Nav tabs -->
+  <div class="nav">
+    <button class="nav-tab active" onclick="switchView('home')">Home</button>
+    <button class="nav-tab" onclick="switchView('search')">Search</button>
+    <button class="nav-tab" onclick="switchView('chapters')">Chapters</button>
+  </div>
+  <div class="div"></div>
+
+  <!-- Views -->
+  <div class="views">
+
+    <!-- ── HOME ── -->
+    <div class="view active" id="view-home">
+      <div class="home-body" id="homeBody">
+        <!-- Loader -->
+        <div class="shimmer-wrap" id="loader">
+          <div class="sh sh-a"></div>
+          <div class="sh sh-e" style="width:340px"></div>
+          <div class="sh sh-e" style="width:260px;margin-top:2px"></div>
+        </div>
+        <!-- Content (hidden until loaded) -->
+        <div class="surah-pill" id="surahPill" style="display:none">
+          <span class="pill-name" id="pillName"></span>
+          <span class="pill-dot"></span>
+          <span class="pill-ref"  id="pillRef"></span>
+        </div>
+        <div id="arabicWrap" style="display:none;width:100%;text-align:center">
+          <div class="arabic" id="arabicText"></div>
+        </div>
+        <div class="orn" id="orn" style="display:none">
+          <div class="orn-line"></div>
+          <span class="orn-sym">❧</span>
+          <div class="orn-line"></div>
+        </div>
+        <div class="english" id="englishText" style="display:none"></div>
+      </div>
+
+      <div class="div" style="margin:0 18px"></div>
+      <div class="home-foot">
+        <div class="rev-pill" id="revPill">Loading…</div>
+        <div class="timer-wrap">
+          <span class="timer-lbl">Next in</span>
+          <div class="tbar-bg"><div class="tbar" id="timerBar"></div></div>
+        </div>
+        <button class="action-btn" id="newBtn" onclick="loadRandomAyah()">New Ayah ↻</button>
+      </div>
+    </div>
+
+    <!-- ── SEARCH ── -->
+    <div class="view" id="view-search">
+      <div class="search-wrap">
+        <div class="search-box">
+          <input class="search-input" id="searchInput" placeholder="Search by keyword e.g. mercy, patience, light…" onkeydown="if(event.key==='Enter')doSearch()"/>
+          <button class="search-btn" onclick="doSearch()">Search ↵</button>
+        </div>
+        <div class="search-hint">Searches English translations across all 6,236 Ayahs</div>
+      </div>
+      <div class="results-list" id="resultsList">
+        <div class="empty-state">Type a keyword above and press Search</div>
+      </div>
+    </div>
+
+    <!-- ── CHAPTERS ── -->
+    <div class="view" id="view-chapters">
+      <div class="chapters-head">
+        <div class="chapters-title">All 114 Surahs</div>
+        <input class="chapters-filter" id="chapterFilter" placeholder="Filter chapters…" oninput="filterChapters()"/>
+      </div>
+      <div class="chapters-grid" id="chaptersGrid">
+        <div class="loading-state">Loading Surahs…</div>
+      </div>
+    </div>
+
+    <!-- ── READER ── -->
+    <div class="view" id="view-reader">
+      <div class="reader-head">
+        <button class="back-btn" id="readerBack" onclick="goBackFromReader()">← Back</button>
+        <div class="reader-surah-info">
+          <div class="reader-surah-name" id="readerName"></div>
+          <div class="reader-surah-sub"  id="readerSub"></div>
+        </div>
+        <div class="reader-surah-arabic" id="readerArabic"></div>
+      </div>
+      <div class="reader-body" id="readerBody">
+        <div class="loading-state">Loading Surah…</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+const ROTATION_MS = 2 * 60 * 1000;
+let timerStart = Date.now(), timerRAF, rotationTO;
+let surahListData = [];
+let currentView = 'home';
+let readerPrevView = 'chapters';
+let highlightAyah = null;
+
+// ─── View switching ──────────────────────────────────────
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['home','search','chapters'].indexOf(name)]?.classList.add('active');
+  currentView = name;
+  if (name === 'chapters' && surahListData.length === 0) loadSurahList();
+}
+
+// ─── HOME VIEW ───────────────────────────────────────────
+const loader      = document.getElementById('loader');
+const surahPill   = document.getElementById('surahPill');
+const pillName    = document.getElementById('pillName');
+const pillRef     = document.getElementById('pillRef');
+const arabicWrap  = document.getElementById('arabicWrap');
+const arabicText  = document.getElementById('arabicText');
+const orn         = document.getElementById('orn');
+const englishText = document.getElementById('englishText');
+const revPill     = document.getElementById('revPill');
+const timerBar    = document.getElementById('timerBar');
+const newBtn      = document.getElementById('newBtn');
+
+function showHomeLoader() {
+  loader.style.display     = 'flex';
+  surahPill.style.display  = 'none';
+  arabicWrap.style.display = 'none';
+  orn.style.display        = 'none';
+  englishText.style.display= 'none';
+}
+
+function showHomeContent(d) {
+  loader.style.display = 'none';
+  pillName.textContent  = d.surah;
+  pillRef.textContent   = `Surah ${d.surahNumber}:${d.ayah} · ${d.surahMeaning}`;
+  arabicText.textContent= d.arabic;
+  englishText.textContent = `" ${d.english} "`;
+  revPill.textContent   = `${d.revelationPlace} · ${d.totalAyahs} Ayahs`;
+
+  [[surahPill,'flex'],[arabicWrap,'block'],[orn,'flex'],[englishText,'block']].forEach(([el,disp],i) => {
+    el.style.display    = disp;
+    el.style.opacity    = '0';
+    el.style.transform  = 'translateY(8px)';
+    el.style.transition = `opacity .45s ease ${i*.09}s,transform .45s ease ${i*.09}s`;
+    requestAnimationFrame(() => { el.style.opacity='1'; el.style.transform='translateY(0)'; });
+  });
+}
+
+async function loadRandomAyah() {
+  showHomeLoader();
+  clearTimeout(rotationTO);
+  resetTimer();
+  newBtn.disabled = true;
+  try {
+    const n = await tilawa.getRandomNumber();
+    const d = await tilawa.fetchAyah(n);
+    showHomeContent(d);
+  } catch(e) {
+    revPill.textContent = 'Network error – retrying in 5s…';
+    setTimeout(loadRandomAyah, 5000);
+    return;
+  }
+  newBtn.disabled = false;
+  rotationTO = setTimeout(loadRandomAyah, ROTATION_MS);
+}
+
+// Timer bar
+function resetTimer() {
+  timerStart = Date.now();
+  cancelAnimationFrame(timerRAF);
+  animateTimer();
+}
+function animateTimer() {
+  const p = Math.min((Date.now()-timerStart)/ROTATION_MS, 1);
+  timerBar.style.transform = `scaleX(${1-p})`;
+  if (p < 1) timerRAF = requestAnimationFrame(animateTimer);
+}
+
+// ─── SEARCH VIEW ─────────────────────────────────────────
+const searchInput = document.getElementById('searchInput');
+const resultsList = document.getElementById('resultsList');
+
+async function doSearch() {
+  const q = searchInput.value.trim();
+  if (!q) return;
+  resultsList.innerHTML = `<div class="loading-state">Searching for "${q}"…</div>`;
+  try {
+    const results = await tilawa.searchAyahs(q);
+    if (!results.length) {
+      resultsList.innerHTML = `<div class="empty-state">No results found for "<em>${q}</em>"</div>`;
+      return;
+    }
+    resultsList.innerHTML = results.map((r,i) => `
+      <div class="result-card" onclick="openAyahInHome(${JSON.stringify(r).replace(/"/g,'&quot;')})">
+        <div class="result-meta">
+          <span class="result-ref">${r.surah} · ${r.surahNumber}:${r.ayah}</span>
+          <span style="font-size:9.5px;color:var(--gold-d);font-style:italic">${r.revelationPlace}</span>
+        </div>
+        <div class="result-arabic">${r.arabic}</div>
+        <div class="result-english">${r.english}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    resultsList.innerHTML = `<div class="empty-state">Search failed. Check your connection.</div>`;
+  }
+}
+
+function openAyahInHome(data) {
+  switchView('home');
+  showHomeContent(data);
+  clearTimeout(rotationTO);
+  resetTimer();
+  rotationTO = setTimeout(loadRandomAyah, ROTATION_MS);
+}
+
+// ─── CHAPTERS VIEW ───────────────────────────────────────
+const chaptersGrid  = document.getElementById('chaptersGrid');
+const chapterFilter = document.getElementById('chapterFilter');
+
+async function loadSurahList() {
+  chaptersGrid.innerHTML = `<div class="loading-state">Loading all 114 Surahs…</div>`;
+  try {
+    surahListData = await tilawa.fetchSurahList();
+    renderChapters(surahListData);
+  } catch(e) {
+    chaptersGrid.innerHTML = `<div class="loading-state">Failed to load. Check connection.</div>`;
+  }
+}
+
+function renderChapters(list) {
+  if (!list.length) { chaptersGrid.innerHTML = `<div class="loading-state">No chapters match.</div>`; return; }
+  chaptersGrid.innerHTML = list.map(s => `
+    <div class="chapter-card" onclick="openReader(${s.number})">
+      <div class="chapter-num">${s.number}</div>
+      <div class="chapter-info">
+        <div class="chapter-name">${s.englishName}</div>
+        <div class="chapter-arabic">${s.name}</div>
+        <div class="chapter-meta">${s.numberOfAyahs} ayahs · ${s.revelationType}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterChapters() {
+  const q = chapterFilter.value.toLowerCase();
+  const filtered = surahListData.filter(s =>
+    s.englishName.toLowerCase().includes(q) ||
+    s.englishNameTranslation.toLowerCase().includes(q) ||
+    String(s.number).includes(q)
+  );
+  renderChapters(filtered);
+}
+
+// ─── READER VIEW ─────────────────────────────────────────
+const readerName   = document.getElementById('readerName');
+const readerSub    = document.getElementById('readerSub');
+const readerArabic = document.getElementById('readerArabic');
+const readerBody   = document.getElementById('readerBody');
+const readerBack   = document.getElementById('readerBack');
+
+async function openReader(surahNum, scrollToAyah = null) {
+  readerPrevView = currentView;
+  // Show reader view (add it to nav manually since it's hidden tab)
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-reader').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  currentView = 'reader';
+
+  readerName.textContent   = 'Loading…';
+  readerSub.textContent    = '';
+  readerArabic.textContent = '';
+  readerBody.innerHTML     = `<div class="loading-state">Loading Surah…</div>`;
+
+  try {
+    const surah = await tilawa.fetchSurah(surahNum);
+    readerName.textContent   = surah.englishName;
+    readerSub.textContent    = `${surah.englishMeaning} · ${surah.totalAyahs} Ayahs · ${surah.revelationType}`;
+    readerArabic.textContent = surah.name;
+
+    const showBismillah = surahNum !== 1 && surahNum !== 9;
+    readerBody.innerHTML = `
+      ${showBismillah ? '<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : ''}
+      ${surah.ayahs.map(a => `
+        <div class="ayah-row" id="ayah-${a.number}" onclick="highlightRow(${a.number})">
+          <div class="ayah-arabic">
+            <span class="ayah-number-badge">${a.number}</span>
+            ${a.arabic}
+          </div>
+          <div class="ayah-english">${a.english}</div>
+        </div>
+      `).join('')}
+    `;
+
+    if (scrollToAyah) {
+      setTimeout(() => {
+        const el = document.getElementById('ayah-' + scrollToAyah);
+        if (el) { el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('highlighted'); }
+      }, 300);
+    }
+  } catch(e) {
+    readerBody.innerHTML = `<div class="loading-state">Failed to load Surah. Check connection.</div>`;
+  }
+}
+
+function highlightRow(num) {
+  document.querySelectorAll('.ayah-row').forEach(r => r.classList.remove('highlighted'));
+  document.getElementById('ayah-'+num)?.classList.add('highlighted');
+}
+
+function goBackFromReader() {
+  switchView(readerPrevView === 'reader' ? 'chapters' : readerPrevView);
+}
+
+// ─── Main process triggers ────────────────────────────────
+tilawa.onFetchNew(() => {
+  if (currentView === 'home') loadRandomAyah();
+});
+
+// ─── Boot ─────────────────────────────────────────────────
+loadRandomAyah();
+</script>
+</body>
+</html>
