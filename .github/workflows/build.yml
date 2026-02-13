@@ -3,8 +3,8 @@ name: Build Tilawa
 on:
   push:
     tags:
-      - 'v*'        # triggers on version tags like v1.0.0
-  workflow_dispatch: # also allows manual trigger from GitHub UI
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
 
@@ -12,11 +12,9 @@ jobs:
     name: Build macOS (.dmg)
     runs-on: macos-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -27,24 +25,26 @@ jobs:
       - name: Build macOS
         run: npm run build:mac
         env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false   # skip code signing
+          EP_DRAFT: true
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload macOS artifact
+      - name: Upload macOS DMG
         uses: actions/upload-artifact@v4
         with:
           name: Tilawa-macOS
-          path: dist/*.dmg
+          path: |
+            dist/*.dmg
+            dist/*.zip
           retention-days: 30
 
   build-windows:
     name: Build Windows (.exe)
     runs-on: windows-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Windows artifact
+      - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
           name: Tilawa-Windows
@@ -69,6 +69,8 @@ jobs:
     needs: [build-mac, build-windows]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
     steps:
       - name: Download macOS artifact
         uses: actions/download-artifact@v4
@@ -82,17 +84,20 @@ jobs:
           name: Tilawa-Windows
           path: ./dist-win
 
+      - name: List files
+        run: ls -la dist-mac/ dist-win/
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Tilawa ${{ github.ref_name }}
+          name: "Tilawa ${{ github.ref_name }}"
           body: |
             ## تلاوة Tilawa ${{ github.ref_name }}
             ### Daily Quran Verses · by Nwamini Emmanuel O.
 
             **Downloads:**
-            - 🍎 **macOS** — Download the `.dmg` file, open it, drag Tilawa to Applications
-            - 🪟 **Windows** — Download the `.exe` installer, run it
+            - 🍎 **macOS** — Download `.dmg`, open it, drag Tilawa to Applications
+            - 🪟 **Windows** — Download `.exe` installer and run it
 
             **Features:**
             - 📖 Random Ayah every 2 minutes (Arabic + English)
@@ -102,6 +107,7 @@ jobs:
           files: |
             dist-mac/*.dmg
             dist-win/*.exe
+          fail_on_unmatched_files: false
           draft: false
           prerelease: false
         env:
